@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>ТОБД 2.6 — Автономный аналитический дашборд</title>
+<script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f8f9fb; color: #1f2937; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 20px 24px; }
+  h1 { margin: 0 0 6px; font-size: 24px; }
+  .sub { color: #4b5563; font-size: 14px; margin-bottom: 18px; }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 20px; }
+  .kpi { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px 14px; }
+  .kpi-t { font-size: 12px; color: #6b7280; margin-bottom: 4px; }
+  .kpi-v { font-size: 20px; font-weight: 700; color: #111827; }
+  .tabs { display: flex; gap: 8px; border-bottom: 2px solid #e5e7eb; margin-bottom: 18px; }
+  .tab { padding: 10px 16px; cursor: pointer; font-weight: 600; font-size: 14px; border-bottom: 3px solid transparent; margin-bottom: -2px; color: #4b5563; }
+  .tab.active { color: #1d4ed8; border-bottom-color: #1d4ed8; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px; }
+  .note { background: #eff6ff; border-left: 4px solid #2563eb; padding: 12px 14px; border-radius: 6px; font-size: 13.5px; line-height: 1.45; margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { border-bottom: 1px solid #e5e7eb; padding: 8px 10px; text-align: left; }
+  th { background: #f3f4f6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Анализ потребительских предпочтений (ТОБД, этап 2.6)</h1>
+  <div class="sub">Автономный интерактивный дашборд: проверка гипотез <b>H1–H5</b>, <b>RFM-сегментация</b>, <b>ML-модели</b> и <b>бенчмарки</b> (Горбачев А.А., ИД24-2)</div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-t">Выручка (Retail)</div><div class="kpi-v">8 887 227 £</div></div>
+    <div class="kpi"><div class="kpi-t">Клиентов / Заказов</div><div class="kpi-v">4 338 / 18 532</div></div>
+    <div class="kpi"><div class="kpi-t">Индекс Джини (H2)</div><div class="kpi-v">0.716</div></div>
+    <div class="kpi"><div class="kpi-t">Доля для 80% выручки</div><div class="kpi-v">26.0%</div></div>
+    <div class="kpi"><div class="kpi-t">Доля однократных (H5)</div><div class="kpi-v">34.4%</div></div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="showTab(0)">Гипотезы H1–H5</div>
+    <div class="tab" onclick="showTab(1)">RFM-сегментация</div>
+    <div class="tab" onclick="showTab(2)">ML и Макро-контекст США</div>
+    <div class="tab" onclick="showTab(3)">Бенчмарки (п. 2.5)</div>
+  </div>
+
+  <div class="panel active" id="p0">
+    <div class="note"><b>H1 (подтверждена частично):</b> B2B-пик Retail — ноябрь (индекс <b>1.69</b>), B2C-пик Walmart — декабрь (<b>1.22</b>). Отзывы Amazon коррелируют с расходами США (<b>r = 0.939, p &lt; 0.0001</b>). <b>H4 (подтверждена):</b> χ² = 21 903.1 (p &lt; 0.0001); сезонные пики у Christmas (CV = 1.33) и Garden (CV = 1.14), спрос Kitchen ровный (p = 0.131).</div>
+    <div class="grid2">
+      <div class="card"><div id="c_h1" style="height:340px;"></div></div>
+      <div class="card"><div id="c_h4" style="height:340px;"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><div id="c_h3_dow" style="height:320px;"></div></div>
+      <div class="card"><div id="c_h3_hr" style="height:320px;"></div></div>
+    </div>
+  </div>
+
+  <div class="panel" id="p1">
+    <div class="grid2">
+      <div class="card"><div id="c_rfm_pie" style="height:360px;"></div></div>
+      <div class="card">
+        <h3>Профили RFM-кластеров (KMeans, k = 4, silhouette = 0.338)</h3>
+        <table>
+          <tr><th>Сегмент</th><th>Клиентов</th><th>Доля базы</th><th>Ср. чеков</th><th>Ср. выручка</th><th>Вклад в выручку</th></tr>
+          <tr><td><b>VIP</b></td><td>713</td><td>16.4%</td><td>13.8</td><td>8 088 £</td><td><b>65.0%</b></td></tr>
+          <tr><td><b>Активные</b></td><td>1 166</td><td>26.9%</td><td>4.1</td><td>1 802 £</td><td><b>24.0%</b></td></tr>
+          <tr><td><b>Новые</b></td><td>837</td><td>19.3%</td><td>2.2</td><td>557 £</td><td><b>5.0%</b></td></tr>
+          <tr><td><b>Разовые / спящие</b></td><td>1 622</td><td>37.4%</td><td>1.3</td><td>341 £</td><td><b>6.0%</b></td></tr>
+        </table>
+        <div class="note" style="margin-top:14px;"><b>H5 (подтверждена):</b> 34.4% клиентов (1 493 чел.) совершили 1 заказ; их медианный стартовый чек ниже (<b>255.91 £</b> против <b>306.64 £</b>, Манн — Уитни p = 6.79·10⁻¹¹).</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="p2">
+    <div class="grid2">
+      <div class="card">
+        <h3>ML-1: Тональность отзывов Amazon (TF-IDF + 100 SVD)</h3>
+        <table>
+          <tr><th>Модель</th><th>Accuracy</th><th>F1-macro</th><th>Обучение</th></tr>
+          <tr><td>LogisticRegression</td><td>0.675</td><td>0.532</td><td>2.02 сек</td></tr>
+          <tr><td><b>LinearSVC (лучшая)</b></td><td><b>0.789</b></td><td><b>0.549</b></td><td><b>3.49 сек</b></td></tr>
+          <tr><td>RandomForest</td><td>0.742</td><td>0.472</td><td>21.23 сек</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>ML-2: Прогноз недельных продаж Walmart (тест 2012)</h3>
+        <table>
+          <tr><th>Модель</th><th>R²</th><th>RMSE, $</th><th>Обучение</th></tr>
+          <tr><td><b>LinearRegression (лучшая)</b></td><td><b>0.952</b></td><td><b>117 664</b></td><td><b>0.21 сек</b></td></tr>
+          <tr><td>RandomForestRegressor</td><td>0.941</td><td>130 288</td><td>1.41 сек</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card"><div id="c_usa" style="height:360px;"></div></div>
+  </div>
+
+  <div class="panel" id="p3">
+    <div class="grid2">
+      <div class="card"><div id="c_b1" style="height:340px;"></div></div>
+      <div class="card"><div id="c_b2" style="height:340px;"></div></div>
+    </div>
+    <div class="note"><b>Итоговый стек продакшена:</b> Parquet + pandas + LinearSVC. Переход с XLSX на Parquet ускорил чтение 541 910 строк в <b>233 раза</b> (с 82.47 сек до 0.35 сек).</div>
+  </div>
+</div>
+
+<script>
+const D = {"months": ["Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"], "monthly_rev": [568101.31, 446084.92, 594081.76, 468374.33, 677355.15, 660046.05, 598962.9, 644051.04, 950690.2, 1035642.45, 1156205.61, 1087631.17], "dows": ["Пн", "Вт", "Ср", "Чт", "Пт", "Вс"], "dow_mean": [476.29, 533.21, 458.55, 489.34, 524.25, 362.14], "hours": [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], "hour_mean": [4.25, 1071.01, 508.1, 604.73, 565.71, 483.62, 439.02, 443.37, 436.23, 473.03, 424.89, 429.8, 619.79, 337.28, 1046.25], "cats": ["Christmas", "Garden", "Toys", "Lighting", "Bags", "Other", "Kitchen"], "cat_cv": [1.33, 1.14, 0.57, 0.5, 0.3, 0.28, 0.21], "rfm_names": ["VIP (16.4%)", "Активные (26.9%)", "Новые (19.3%)", "Разовые/спящие (37.4%)"], "rfm_rev": [65.0, 24.0, 5.0, 6.0], "ym": ["2010-02", "2010-03", "2010-04", "2010-05", "2010-06", "2010-07", "2010-08", "2010-09", "2010-10", "2010-11", "2010-12", "2011-01", "2011-02", "2011-03", "2011-04", "2011-05", "2011-06", "2011-07", "2011-08", "2011-09", "2011-10", "2011-11", "2011-12", "2012-01", "2012-02", "2012-03", "2012-04", "2012-05", "2012-06", "2012-07", "2012-08", "2012-09", "2012-10"], "wm_sales": [190.33, 181.92, 231.41, 186.71, 192.25, 232.58, 187.64, 177.27, 217.16, 202.85, 288.76, 163.7, 186.33, 179.36, 226.53, 181.65, 189.77, 229.91, 188.6, 220.85, 183.26, 210.16, 288.08, 168.89, 192.06, 231.51, 188.92, 188.77, 240.61, 187.51, 236.85, 180.65, 184.36], "amz_cnt": [6319, 6395, 5686, 6113, 5634, 6798, 6931, 8441, 8295, 8913, 10292, 12237, 11552, 12493, 11531, 11029, 11501, 12299, 13955, 14803, 16623, 16235, 19031, 21685, 18796, 19780, 18919, 19435, 18109, 19847, 19834, 21911, 20329], "usa_cons": [10.26, 10.26, 10.26, 10.26, 10.26, 10.26, 10.26, 10.26, 10.26, 10.26, 10.26, 10.699, 10.699, 10.699, 10.699, 10.699, 10.699, 10.699, 10.699, 10.699, 10.699, 10.699, 10.699, 11.047, 11.047, 11.047, 11.047, 11.047, 11.047, 11.047, 11.047, 11.047, 11.047]};
+function showTab(idx) {
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+  document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+  window.dispatchEvent(new Event('resize'));
+}
+Plotly.newPlot('c_h1', [{x: D.months, y: D.monthly_rev, type: 'bar', marker: {color: '#2563eb'}}],
+  {title: 'H1: Выручка Retail по месяцам (£)', margin: {t: 40, l: 55, r: 15, b: 35}});
+Plotly.newPlot('c_h4', [{y: D.cats.slice().reverse(), x: D.cat_cv.slice().reverse(), type: 'bar', orientation: 'h', marker: {color: '#dc2626'}}],
+  {title: 'H4: Коэффициент вариации CV по категориям', margin: {t: 40, l: 85, r: 15, b: 35}});
+Plotly.newPlot('c_h3_dow', [{x: D.dows, y: D.dow_mean, type: 'bar', marker: {color: '#1e40af'}}],
+  {title: 'H3: Средний чек по дням недели (Сб — 0 заказов)', margin: {t: 40, l: 50, r: 15, b: 35}});
+Plotly.newPlot('c_h3_hr', [{x: D.hours, y: D.hour_mean, type: 'bar', marker: {color: '#ea580c'}}],
+  {title: 'H3: Средний чек по часам суток (Kruskal p = 3.46e-24)', margin: {t: 40, l: 50, r: 15, b: 35}});
+Plotly.newPlot('c_rfm_pie', [{labels: D.rfm_names, values: D.rfm_rev, type: 'pie', hole: 0.42}],
+  {title: 'Вклад RFM-сегментов в общую выручку (%)', margin: {t: 40, l: 15, r: 15, b: 15}});
+Plotly.newPlot('c_usa', [
+  {x: D.ym, y: D.wm_sales, name: 'Walmart продажи (млн $)', type: 'scatter', mode: 'lines+markers', line: {color: '#ea580c'}},
+  {x: D.ym, y: D.amz_cnt, name: 'Отзывы Amazon (шт.)', yaxis: 'y2', type: 'scatter', mode: 'lines+markers', line: {color: '#2563eb'}}
+], {
+  title: 'Рынок США (33 мес.): продажи Walmart и отзывы Amazon (r = 0.939 с расходами США)',
+  yaxis: {title: 'Walmart, млн $'},
+  yaxis2: {title: 'Отзывы Amazon, шт.', overlaying: 'y', side: 'right'},
+  margin: {t: 45, l: 55, r: 60, b: 40}
+});
+Plotly.newPlot('c_b1', [{x: ['XLSX (openpyxl)', 'CSV (pandas)', 'Parquet (pyarrow)'], y: [82.47, 1.09, 0.35], type: 'bar', text: ['82.47 с', '1.09 с', '0.35 с'], textposition: 'auto', marker: {color: ['#9ca3af', '#60a5fa', '#1d4ed8']}}],
+  {title: 'Скорость загрузки 541 910 строк (сек)', margin: {t: 40, l: 45, r: 15, b: 40}});
+Plotly.newPlot('c_b2', [{x: ['pandas groupby', 'SQLite (запрос)', 'SQLite (БД + запрос)'], y: [0.83, 1.69, 7.29], type: 'bar', text: ['0.83 с', '1.69 с', '7.29 с'], textposition: 'auto', marker: {color: ['#16a34a', '#60a5fa', '#dc2626']}}],
+  {title: 'Скорость месячной агрегации (сек)', margin: {t: 40, l: 45, r: 15, b: 40}});
+</script>
+</body>
+</html>
